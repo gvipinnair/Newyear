@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>2027 — A year of growth</title>
+<style>body{background:#161d32;color:white;font:16px system-ui;text-align:center}canvas{width:min(96vw,960px);border-radius:12px}button{padding:12px;margin:10px}</style>
+<h1>2027 — A year of growth</h1><canvas id="scene" width="960" height="540"></canvas><p id="month"></p><button id="play">Pause</button><button id="save">Record WebM</button>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),label=document.querySelector('#month');
+let start=performance.now(),paused=false,held=0,duration=36000;
+const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const palette=[['#b9cce1','#dae6ef'],['#c6d8ed','#e5edf5'],['#b8e3e5','#76a66a'],['#8bd0ed','#4f9959'],['#8fd5f3','#59a65a'],['#82c9ed','#5a9b4b'],['#75bce5','#658d46'],['#8ccde9','#638c4a'],['#a8cde3','#9b914d'],['#c7b5a4','#a17a42'],['#b5c7da','#7c7861'],['#a8c3df','#e3eaf3']];
+function draw(now){
+ let t=paused?held:((now-start)%duration+duration)%duration;
+ let m=Math.min(11,Math.floor(t/duration*12)),f=t/duration*12-m,age=5+Math.round(m*22/11),[sky,ground]=palette[m],px=100+760*f;
+ label.textContent=names[m]+' 2027 · Age '+age;
+ x.fillStyle=sky;x.fillRect(0,0,960,540);
+ let sunX=100+f*760;
+ if(m!==0&&m!==1&&m!==11){x.fillStyle='#fff0b1';x.beginPath();x.arc(sunX,90,45,0,Math.PI*2);x.fill();}
+ x.fillStyle=ground;x.fillRect(0,360,960,180);
+ x.fillStyle='#7c7c88';x.fillRect(0,410,960,130);
+ for(let i=0;i<12;i++){let tx=i*110-(f*70),wind=Math.sin(now/350+i)* (m===0||m===1||m===11?20:4);x.strokeStyle='#62513e';x.lineWidth=8;x.beginPath();x.moveTo(tx,360);x.lineTo(tx+wind,170);x.stroke();x.strokeStyle='#628452';x.lineWidth=5;for(let j=-1;j<=1;j++){x.beginPath();x.moveTo(tx+wind,210);x.lineTo(tx+wind+j*32,160);x.stroke();}}
+ if([0,1,11].includes(m)){for(let i=0;i<90;i++){x.fillStyle='white';x.beginPath();x.arc((i*83+now*.025)%960,(i*47+now*.08)%420,3,0,7);x.fill();}}
+ const s=.55+age/35, stride=Math.sin(now/170)*24*s;
+ x.save();x.translate(px,380);x.lineCap='round';x.lineWidth=10*s;
+ x.strokeStyle='#343c55';for(let side of [-1,1]){x.beginPath();x.moveTo(0,0);x.lineTo(side*stride,55*s);x.lineTo(side*stride+10*s,65*s);x.stroke();}
+ x.fillStyle=age<13?'#315c9b':age<18?'#526b91':age<23?'#b6a4aa':'#344458';x.beginPath();x.roundRect(-20*s,-100*s,40*s,100*s,12*s);x.fill();
+ x.fillStyle='#e5b58c';x.beginPath();x.arc(0,-125*s,24*s,0,7);x.fill();x.fillStyle='#282334';x.beginPath();x.arc(-2*s,-132*s,25*s,Math.PI,Math.PI*2);x.fill();
+ x.fillStyle='#f5e4c7';x.fillRect(6*s,-125*s,3,3);
+ x.strokeStyle='#e5b58c';x.beginPath();x.moveTo(10*s,-90*s);x.lineTo(40*s,-55*s);x.stroke();
+ if(age<18){x.fillStyle='#dbb45b';x.fillRect(33*s,-60*s,25*s,22*s);x.strokeStyle='#dbb45b';x.beginPath();x.moveTo(38*s,-60*s);x.lineTo(40*s,-72*s);x.stroke();}
+ x.restore();
+ x.fillStyle='white';x.font='bold 34px system-ui';x.textAlign='center';x.fillText(m===11?'Happy New Year 2027!':'Every step is growth',480,48);
+ if(!paused)requestAnimationFrame(draw);
+}
+draw(start);
+document.querySelector('#play').onclick=e=>{paused=!paused;if(paused){held=(performance.now()-start)%duration;e.target.textContent='Play';}else{start=performance.now()-held;e.target.textContent='Pause';requestAnimationFrame(draw);}};
+document.querySelector('#save').onclick=()=>{if(!window.MediaRecorder){alert('Recording not supported');return;}const r=new MediaRecorder(c.captureStream(30));let chunks=[];r.ondataavailable=e=>chunks.push(e.data);r.onstop=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='newyear2027.webm';a.click();};r.start();setTimeout(()=>r.stop(),36000);};
+</script>
